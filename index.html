@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Ruta 💌</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #fff0f3 0%, #ffe4e9 50%, #ffd6e0 100%);
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ── Floating hearts background ─────────────────────── */
+        .hearts-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-heart {
+            position: absolute;
+            bottom: -10%;
+            opacity: 0;
+            animation: float-up linear infinite;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        @keyframes float-up {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(1);
+                opacity: 0;
+            }
+
+            8% {
+                opacity: 0.12;
+            }
+
+            92% {
+                opacity: 0.12;
+            }
+
+            100% {
+                transform: translateY(-115vh) rotate(360deg) scale(0.4);
+                opacity: 0;
+            }
+        }
+
+        /* ── Main content ───────────────────────────────────── */
+        .container {
+            text-align: center;
+            z-index: 10;
+            padding: 2rem;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fade-in 1s ease forwards;
+        }
+
+        .container.hidden {
+            animation: none;
+            opacity: 0 !important;
+            transform: scale(0.9);
+            pointer-events: none;
+            visibility: hidden;
+        }
+
+        @keyframes fade-in {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .heart-decoration {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.18);
+            }
+        }
+
+        .question {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 6vw, 3.5rem);
+            color: #2d2d2d;
+            margin-bottom: 3rem;
+            line-height: 1.35;
+            font-weight: 700;
+        }
+
+        .question .name {
+            color: #ff477e;
+            font-style: italic;
+        }
+
+        /* ── Buttons ────────────────────────────────────────── */
+        .buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            border: none;
+            outline: none;
+            min-width: 140px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #ff6b8a, #ff477e);
+            color: white;
+            box-shadow: 0 4px 20px rgba(255, 107, 138, 0.4);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .btn-yes:hover {
+            transform: scale(1.08);
+            box-shadow: 0 6px 30px rgba(255, 107, 138, 0.6);
+        }
+
+        .btn-yes:active {
+            transform: scale(1.02);
+        }
+
+        .btn-no {
+            background: white;
+            color: #ff6b8a;
+            border: 2px solid #ffb3c1;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            transition: left 0.3s ease-out, top 0.3s ease-out,
+                transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        /* ── Confirmation screen ────────────────────────────── */
+        .confirmation {
+            text-align: center;
+            z-index: 10;
+            padding: 2rem;
+            opacity: 0;
+            transform: scale(0.8) translateY(10px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            position: absolute;
+            pointer-events: none;
+        }
+
+        .confirmation.visible {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+        }
+
+        .confirm-heart {
+            font-size: 4.5rem;
+            animation: pulse 1.2s ease-in-out infinite;
+            margin-bottom: 1.2rem;
+        }
+
+        .confirm-yay {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            color: #ff477e;
+            margin-bottom: 1.2rem;
+            font-weight: 700;
+        }
+
+        .confirm-message {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.2rem, 3.5vw, 1.9rem);
+            color: #2d2d2d;
+            margin-bottom: 0.6rem;
+            line-height: 1.5;
+        }
+
+        .confirm-subtitle {
+            font-size: clamp(0.9rem, 2vw, 1.05rem);
+            color: #999;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+            margin-top: 0.6rem;
+        }
+
+        /* ── Mobile ─────────────────────────────────────────── */
+        @media (max-width: 480px) {
+            .buttons {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .btn {
+                width: 200px;
+            }
+
+            .heart-decoration {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Floating hearts -->
+    <div class="hearts-bg" id="hearts-bg"></div>
+
+    <!-- Question screen -->
+    <div class="container" id="question-screen">
+        <div class="heart-decoration">💕</div>
+        <h1 class="question">
+            Will you be my Valentine,<br>
+            <span class="name">Ruta</span>?
+        </h1>
+        <div class="buttons" id="buttons-row">
+            <button class="btn btn-yes" id="yes-btn">Yes! 💖</button>
+            <button class="btn btn-no" id="no-btn">No</button>
+        </div>
+    </div>
+
+    <!-- Confirmation screen -->
+    <div class="confirmation" id="confirm-screen">
+        <div class="confirm-heart">💖</div>
+        <div class="confirm-yay">Yay!</div>
+        <div class="confirm-message">
+            Be ready at 5:30 PM this Saturday<br>for an amazing night!
+        </div>
+        <div class="confirm-subtitle">It's going to be magical ✨</div>
+    </div>
+
+    <script>
+        /* ═══════════════════════════════════════════════════════════
+           Floating Hearts Background
+           ═══════════════════════════════════════════════════════════ */
+        (function () {
+            const container = document.getElementById('hearts-bg');
+            const palette = ['💕', '💗', '💖', '❤️', '💘', '🩷', '🤍'];
+            const COUNT = 18;
+
+            for (let i = 0; i < COUNT; i++) {
+                const el = document.createElement('span');
+                el.className = 'floating-heart';
+                el.textContent = palette[Math.floor(Math.random() * palette.length)];
+                el.style.left = Math.random() * 100 + '%';
+                el.style.fontSize = (Math.random() * 18 + 12) + 'px';
+                el.style.animationDuration = (Math.random() * 12 + 14) + 's';
+                el.style.animationDelay = (Math.random() * 18) + 's';
+                container.appendChild(el);
+            }
+        })();
+
+        /* ═══════════════════════════════════════════════════════════
+           Evasive "No" Button — simple mouseenter/click random reposition
+           ═══════════════════════════════════════════════════════════ */
+        var noBtn = document.getElementById('no-btn');
+        var yesBtn = document.getElementById('yes-btn');
+        var questionScreen = document.getElementById('question-screen');
+        var confirmScreen = document.getElementById('confirm-screen');
+
+        var PAD = 40;
+
+        function moveNoButton() {
+            // On first evade, move button out of .container (which has a transform
+            // from its fade-in animation) into <body>. This is necessary because
+            // position:fixed is relative to the nearest transformed ancestor,
+            // not the viewport, when an ancestor has any transform set.
+            if (noBtn.style.position !== 'fixed') {
+                var rect = noBtn.getBoundingClientRect();
+                document.body.appendChild(noBtn);
+                noBtn.style.position = 'fixed';
+                noBtn.style.left = rect.left + 'px';
+                noBtn.style.top = rect.top + 'px';
+                noBtn.style.margin = '0';
+                noBtn.style.zIndex = '100';
+            }
+
+            var x = PAD + Math.random() * (window.innerWidth - noBtn.offsetWidth - PAD * 2);
+            var y = PAD + Math.random() * (window.innerHeight - noBtn.offsetHeight - PAD * 2);
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+        }
+
+        noBtn.addEventListener('mouseenter', moveNoButton);
+        noBtn.addEventListener('click', moveNoButton);
+
+        /* ═══════════════════════════════════════════════════════════
+           Yes → Confetti + Reveal
+           ═══════════════════════════════════════════════════════════ */
+        yesBtn.addEventListener('click', function () {
+            // Kill the fade-in animation so opacity transition can work,
+            // then hide the question screen
+            questionScreen.style.animation = 'none';
+            void questionScreen.offsetHeight;
+            questionScreen.classList.add('hidden');
+
+            // Hide the No button wherever it ended up
+            noBtn.style.display = 'none';
+
+            // Show confirmation after old screen fades
+            setTimeout(function () {
+                questionScreen.style.display = 'none';
+                confirmScreen.classList.add('visible');
+            }, 650);
+
+            fireConfetti();
+        });
+
+        function fireConfetti() {
+            var colors = ['#ff6b8a', '#ff8fa3', '#ffb3c1', '#ff477e', '#ff85a1', '#ffc2d1'];
+
+            // Big initial burst
+            confetti({
+                particleCount: 130,
+                spread: 80,
+                origin: { y: 0.6 },
+                colors: colors,
+                ticks: 200,
+            });
+
+            // Side-cannon stream
+            var end = Date.now() + 3500;
+            (function frame() {
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0, y: 0.65 },
+                    colors: colors,
+                    ticks: 160,
+                });
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1, y: 0.65 },
+                    colors: colors,
+                    ticks: 160,
+                });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            })();
+
+            // Delayed center burst
+            setTimeout(function () {
+                confetti({
+                    particleCount: 90,
+                    spread: 100,
+                    origin: { y: 0.5, x: 0.5 },
+                    colors: colors,
+                    ticks: 200,
+                });
+            }, 900);
+        }
+    </script>
+</body>
+
+</html>
